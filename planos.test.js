@@ -1,6 +1,6 @@
 // Rodar: node planos.test.js
 const assert = require('node:assert');
-const { MODELOS, TIPOS, progresso, lerPassos, validar, juntar, sincronizar } = require('./planos.js');
+const { progresso, lerPassos, validar, juntar, sincronizar } = require('./planos.js');
 
 const plano = { id: 'a', mudou: 1, excluido: false, titulo: 'A', tipo: 'plano', fase: 'ideia', prazo: '2027-01-31', objetivo: '', notas: '', passos: [{ texto: 'x', feito: true }, { texto: 'y', feito: false }] };
 
@@ -19,5 +19,4 @@ assert.deepEqual(sincronizar([v('a', 2), v('b', 1), v('c', 5), v('igual', 1)], [
   planos: [v('a', 2), v('b', 3, true), v('c', 5), v('igual', 1), v('d', 1)],
   enviar: [v('a', 2), v('c', 5)],
 });
-assert(MODELOS.every(m => TIPOS[m.tipo] && m.passos.length));
 console.log('ok');

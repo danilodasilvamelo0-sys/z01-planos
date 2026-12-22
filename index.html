@@ -10,15 +10,15 @@
 <style>
 :root { color-scheme: dark; --bg: #050a07; --painel: #0a140e; --linha: #1d4a31; --verde: #3dff94; --texto: #d9f5e4; --fraco: #8db89f; --alerta: #ff6b6b; }
 * { box-sizing: border-box; min-width: 0; margin: 0; }
-body { background: var(--bg); color: var(--texto); font: 16px/1.5 'JetBrains Mono', Consolas, monospace; overflow-x: clip; }
+body { background: var(--bg); color: var(--texto); font: 14px/1.45 'JetBrains Mono', Consolas, monospace; overflow-x: clip; }
 h1, h2, h3 { line-height: 1.1; text-wrap: balance; }
-h2 { font-size: 22px; }
-h3 { font-size: 18px; overflow-wrap: anywhere; }
+h2 { font-size: 16px; }
+h3 { font-size: 15px; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
-.faixa { padding: 32px max(5vw, 16px); }
-.faixa > * { max-width: 1240px; margin-inline: auto; }
+.faixa { padding: 16px max(4vw, 16px); }
+.faixa > * { max-width: 1040px; margin-inline: auto; }
 
 #chuva { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: .16; }
 .emblema { display: block; aspect-ratio: 1; }
@@ -33,79 +33,78 @@ h1 { color: var(--verde); font-weight: 800; text-shadow: 0 0 24px #3dff9466; ani
 /* Trancado: só a tela de login existe. Quem protege os dados na nuvem são as regras em banco.sql. */
 .trancado > :not(#login, #chuva), body:not(.trancado) > #login { display: none; }
 .trancado #chuva { opacity: .35; }
-#login { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 340px); place-content: center; justify-items: center; gap: 12px; padding: 12px 16px; }
-#login .emblema { width: min(260px, 36dvh); min-width: 130px; }
-#login form { position: relative; width: 100%; overflow: hidden; gap: 10px; padding: 16px 20px 12px; border: 1px solid var(--linha); background: #0a140ef2; box-shadow: 0 0 48px #3dff941f; animation: ligar .6s cubic-bezier(.2,.8,.2,1) both; }
+#login { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 280px); place-content: center; justify-items: center; gap: 12px; padding: 12px 16px; }
+#login .emblema { width: min(180px, 32dvh); min-width: 110px; }
+#login form { position: relative; width: 100%; overflow: hidden; gap: 8px; padding: 12px 16px 10px; border: 1px solid var(--linha); background: #0a140ef2; box-shadow: 0 0 48px #3dff941f; animation: ligar .6s cubic-bezier(.2,.8,.2,1) both; }
 #login form::before { content: ''; position: absolute; top: 0; left: 0; width: 45%; height: 2px; background: linear-gradient(90deg, transparent, var(--verde), transparent); animation: percorrer 3.2s linear infinite; }
 .verificando form { visibility: hidden; }
-#login h1 { font-size: 34px; text-align: center; }
-.rotulo { display: grid; gap: 4px; color: var(--fraco); font-size: 14px; }
+#login h1 { font-size: 26px; text-align: center; }
+.rotulo { display: grid; gap: 3px; color: var(--fraco); font-size: 13px; }
 .campo { display: flex; align-items: center; border: 1px solid var(--linha); background: var(--bg); }
 .campo::before { content: '>'; padding-left: 12px; color: var(--verde); font-weight: 700; }
 .campo:focus-within { border-color: var(--verde); box-shadow: 0 0 18px #3dff9440; }
-#login input { flex: 1; min-height: 42px; border: 0; outline: 0; background: none; caret-color: var(--verde); }
-#ver { min-height: 42px; padding: 0 12px; border: 0; background: none; color: var(--fraco); font-size: 13px; cursor: pointer; }
+#login input { flex: 1; min-height: 36px; border: 0; outline: 0; background: none; caret-color: var(--verde); }
+#ver { min-height: 36px; padding: 0 12px; border: 0; background: none; color: var(--fraco); font-size: 13px; cursor: pointer; }
 #ver:hover { color: var(--verde); }
-#aviso { min-height: 21px; color: var(--fraco); font-size: 14px; text-align: center; }
+#aviso { min-height: 19px; color: var(--fraco); font-size: 13px; text-align: center; }
 #aviso.erro { color: var(--alerta); }
 
 .topo { border-bottom: 1px solid var(--linha); }
-.topo-dentro { display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: center; gap: 32px; }
+.topo-dentro { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 20px; }
 .topo .emblema { width: 100%; }
-.topo h1 { font-size: clamp(48px, 8vw, 84px); }
-.topo p { margin: 10px 0 18px; }
+.topo h1 { font-size: 34px; }
+.topo p { margin: 4px 0 10px; }
 .topo, main > section, footer { animation: surgir .6s both; }
 main > section { animation-delay: .15s; }
 
-.botao { min-height: 44px; padding: 8px 16px; border: 1px solid var(--linha); background: var(--painel); cursor: pointer; }
+.botao { min-height: 34px; padding: 4px 12px; border: 1px solid var(--linha); background: var(--painel); cursor: pointer; }
 .botao:hover { border-color: var(--verde); color: var(--verde); }
 .botao.forte { background: var(--verde); border-color: var(--verde); color: #03150b; font-weight: 700; }
 .botao.forte:hover { background: #8dffc0; }
 .botao.perigo:hover { border-color: var(--alerta); color: var(--alerta); }
 .linha { display: flex; flex-wrap: wrap; gap: 8px; }
 
-.prompt { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding-left: 14px; border: 1px solid var(--linha); background: var(--painel); }
+.prompt { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-left: 12px; border: 1px solid var(--linha); background: var(--painel); }
 .prompt:focus-within { border-color: var(--verde); }
 .prompt label { color: var(--verde); white-space: nowrap; }
-.prompt input { flex: 1; min-height: 50px; border: 0; background: none; outline: 0; }
+.prompt input { flex: 1; min-height: 36px; border: 0; background: none; outline: 0; }
 
-.quadro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
-.quadro h2, .modelos h2 { padding-bottom: 10px; border-bottom: 1px solid var(--linha); }
+.quadro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.quadro h2 { padding-bottom: 6px; border-bottom: 1px solid var(--linha); }
 .quadro h2 span { color: var(--fraco); font-weight: 400; }
-.vazio { padding: 16px 0; color: var(--fraco); }
-.cartao { transition: border-color .2s, box-shadow .2s; display: grid; gap: 10px; margin-top: 16px; padding: 16px; border: 1px solid var(--linha); background: var(--painel); }
+.vazio { padding: 10px 0; color: var(--fraco); }
+.cartao { transition: border-color .2s, box-shadow .2s; display: grid; gap: 7px; margin-top: 10px; padding: 12px; border: 1px solid var(--linha); background: var(--painel); }
 .cartao p { overflow-wrap: anywhere; white-space: pre-wrap; }
-.cartao:hover, .modelo:hover { box-shadow: 0 0 24px #3dff9426; }
-.info { color: var(--fraco); font-size: 14px; }
+.cartao:hover { box-shadow: 0 0 24px #3dff9426; }
+.info { color: var(--fraco); font-size: 13px; }
 .atrasado { color: var(--alerta); font-weight: 700; }
-.barra { height: 12px; background: repeating-linear-gradient(90deg, var(--verde) 0 8px, transparent 8px 11px) no-repeat 0 / var(--p) 100%, repeating-linear-gradient(90deg, #173425 0 8px, transparent 8px 11px); }
-.passo { display: flex; gap: 10px; padding: 6px 0; cursor: pointer; overflow-wrap: anywhere; }
-.passo input { flex: none; width: 20px; height: 20px; margin-top: 2px; accent-color: var(--verde); }
+.barra { height: 8px; background: repeating-linear-gradient(90deg, var(--verde) 0 8px, transparent 8px 11px) no-repeat 0 / var(--p) 100%, repeating-linear-gradient(90deg, #173425 0 8px, transparent 8px 11px); }
+.passo { display: flex; gap: 8px; padding: 4px 0; cursor: pointer; overflow-wrap: anywhere; }
+.passo input { flex: none; width: 16px; height: 16px; margin-top: 2px; accent-color: var(--verde); }
 .passo:has(:checked) span { color: var(--fraco); text-decoration: line-through; }
 
-.modelos { border-top: 1px solid var(--linha); background: #08110b; }
-.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 16px; margin-top: 20px; }
-.modelo { display: grid; align-content: start; gap: 8px; padding: 16px; border: 1px solid var(--linha); background: var(--painel); text-align: left; cursor: pointer; }
-.modelo:hover { border-color: var(--verde); }
-.modelo strong { color: var(--verde); font-size: 18px; line-height: 1.2; }
 footer { border-top: 1px solid var(--linha); }
-.nuvem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; }
+.nuvem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 10px; }
 .nuvem p { flex: 1 1 200px; color: var(--fraco); }
-footer p { margin-bottom: 14px; color: var(--fraco); }
+footer p { margin-bottom: 10px; color: var(--fraco); }
 
-dialog { width: min(600px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 24px; border: 1px solid var(--verde); background: var(--painel); color: var(--texto); }
+dialog { width: min(480px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 16px; border: 1px solid var(--verde); background: var(--painel); color: var(--texto); }
 dialog::backdrop { background: #020503d9; }
-form { display: grid; gap: 14px; }
-form label { display: grid; gap: 4px; color: var(--fraco); font-size: 14px; }
-form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--linha); background: var(--bg); color: var(--texto); font-size: 16px; }
+form { display: grid; gap: 10px; }
+form label { display: grid; gap: 3px; color: var(--fraco); font-size: 13px; }
+form :is(input, select, textarea) { width: 100%; min-height: 36px; padding: 6px 10px; border: 1px solid var(--linha); background: var(--bg); color: var(--texto); font-size: 14px; }
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
 @media (max-width: 860px) { .quadro { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
-  .topo-dentro { grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: center; text-align: center; }
-  .topo .emblema { width: 190px; }
-  .topo .linha { justify-content: center; }
+  .topo-dentro { grid-template-columns: 90px minmax(0, 1fr); gap: 14px; }
   .trio { grid-template-columns: minmax(0, 1fr); }
+}
+/* No toque: alvo maior para o dedo, e campo de 16px para o iPhone não dar zoom sozinho. */
+@media (pointer: coarse) {
+  .botao, #ver, #login input, .prompt input { min-height: 40px; }
+  form :is(input, select, textarea), .prompt input { font-size: 16px; }
+  .passo { padding: 8px 0; }
 }
 </style>
 </head>
@@ -133,7 +132,6 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
       <p id="resumo" class="cursor"></p>
       <div class="linha">
         <button class="botao forte" id="novo">Novo plano</button>
-        <button class="botao" id="ver-modelos">Ver modelos</button>
       </div>
     </div>
   </div>
@@ -150,10 +148,6 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
       <input id="busca" type="search" placeholder="buscar nos planos" autocomplete="off">
     </div>
     <div class="quadro" id="quadro"></div>
-  </section>
-  <section class="faixa modelos" id="modelos">
-    <h2>Modelos para começar</h2>
-    <div class="grade" id="grade"></div>
   </section>
 </main>
 
@@ -304,7 +298,7 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
         el('span', { textContent: s.texto })))),
       ...(p.notas ? [el('p', { className: 'info', textContent: p.notas })] : []),
       el('div', { className: 'linha' },
-        el('button', { className: 'botao', textContent: 'Editar', onclick: () => abrir(p, p.id) }),
+        el('button', { className: 'botao', textContent: 'Editar', onclick: () => abrir(p) }),
         el('button', { className: 'botao perigo', textContent: 'Excluir', onclick: () => {
           if (confirm(`Excluir "${p.titulo}"? Não dá para desfazer.`)) trocar(p.id, q => ({ id: q.id, titulo: '(excluído)', excluido: true }));
         } })));
@@ -336,12 +330,12 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
     }));
   }
 
-  function abrir(p, id = null) {
-    editando = id;
-    $('janela-titulo').textContent = id ? 'Editar plano' : 'Novo plano';
+  function abrir(p = {}) {
+    editando = p.id;
+    $('janela-titulo').textContent = p.id ? 'Editar plano' : 'Novo plano';
     $('form').reset();
     for (const c of ['titulo', 'tipo', 'fase', 'prazo', 'objetivo', 'notas']) if (p[c]) campos[c].value = p[c];
-    campos.passos.value = (p.passos ?? []).map(s => s.texto ?? s).join('\n');
+    campos.passos.value = (p.passos ?? []).map(s => s.texto).join('\n');
     $('janela').showModal();
   }
 
@@ -359,8 +353,7 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
     $('janela').close();
   };
   $('cancelar').onclick = () => $('janela').close();
-  $('novo').onclick = () => abrir({});
-  $('ver-modelos').onclick = () => $('modelos').scrollIntoView();
+  $('novo').onclick = () => abrir();
   $('busca').oninput = desenhar;
 
   $('ver').onclick = () => {
@@ -421,12 +414,8 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
 
   for (const [campo, opcoes] of [['tipo', TIPOS], ['fase', { ideia: 'Ideia', andamento: 'Em andamento', concluido: 'Concluído' }]])
     campos[campo].append(...Object.entries(opcoes).map(([v, t]) => new Option(t, v)));
-  $('grade').append(...MODELOS.map(m => el('button', { className: 'modelo', onclick: () => abrir(m) },
-    el('strong', { textContent: m.titulo }), el('span', { textContent: m.objetivo }),
-    el('span', { className: 'info', textContent: `${TIPOS[m.tipo]} · ${m.passos.length} passos` }))));
   desenhar();
   sincronizarNuvem();
-
 }
 </script>
 </body>
