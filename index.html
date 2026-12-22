@@ -228,7 +228,7 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
   const trocar = (id, mudar) => alterar(ps => ps.map(p => p.id === id ? { ...mudar(p), mudou: agora(p) } : p));
 
   // A chave é pública por natureza: quem protege os planos são as regras em banco.sql.
-  const sb = supabase.createClient('https://ltwamldgdwqzyssoukzl.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx0d2FtbGRnZHdxenlzc291a3psIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY4NzEzMDUsImV4cCI6MjA4MjQ0NzMwNX0.UVyo0c0BHslB7mCU74Qx8rdo42HA0WPAyDQ6J-FIakE');
+  const sb = supabase.createClient('https://wuxorashsfiotithtptq.supabase.co', 'sb_publishable_iYwSwg1IsMMm1ORB0xkNLg_FCPlX_5d');
   let rodando = null, denovo = false;
 
   function trancar(sim) {
@@ -386,7 +386,7 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
     e.target.reset();
     sincronizarNuvem();
   };
-  // Saída feita em outra aba ou no ZARA, que usa a mesma sessão.
+  // Saída feita em outra aba.
   sb.auth.onAuthStateChange(evento => { if (evento === 'SIGNED_OUT') trancar(true); });
   // Só apaga a cópia deste aparelho depois de confirmar que tudo está na nuvem.
   $('sair').onclick = async () => {
