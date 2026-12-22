@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Z01 Planos</title>
+<link rel="icon" href="Z01.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+:root { color-scheme: dark; --bg: #050a07; --painel: #0a140e; --linha: #1d4a31; --verde: #3dff94; --texto: #d9f5e4; --fraco: #8db89f; --alerta: #ff6b6b; }
+* { box-sizing: border-box; min-width: 0; margin: 0; }
+body { background: var(--bg); color: var(--texto); font: 16px/1.5 'JetBrains Mono', Consolas, monospace; overflow-x: clip; }
+h1, h2, h3 { line-height: 1.1; text-wrap: balance; }
+h2 { font-size: 22px; }
+h3 { font-size: 18px; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.faixa { padding: 32px max(5vw, 16px); }
+.faixa > * { max-width: 1240px; margin-inline: auto; }
+
+.topo { position: relative; overflow: hidden; border-bottom: 1px solid var(--linha); }
+#chuva { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: .3; }
+.topo-dentro { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); align-items: center; gap: 32px; }
+h1 { font-size: clamp(38px, 6vw, 68px); font-weight: 800; color: var(--verde); text-shadow: 0 0 24px #3dff9466; }
+.topo p { max-width: 46ch; margin: 16px 0 24px; background: var(--bg); }
+/* O fundo da imagem some nas bordas para o emblema parecer aceso na tela. */
+.emblema { display: block; width: 100%; height: auto; -webkit-mask: radial-gradient(circle, #000 58%, transparent 70%); mask: radial-gradient(circle, #000 58%, transparent 70%); }
+
+.botao { min-height: 44px; padding: 8px 16px; border: 1px solid var(--linha); background: var(--painel); cursor: pointer; }
+.botao:hover { border-color: var(--verde); color: var(--verde); }
+.botao.forte { background: var(--verde); border-color: var(--verde); color: #03150b; font-weight: 700; }
+.botao.forte:hover { background: #8dffc0; }
+.botao.perigo:hover { border-color: var(--alerta); color: var(--alerta); }
+.linha { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.prompt { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding-left: 14px; border: 1px solid var(--linha); background: var(--painel); }
+.prompt:focus-within { border-color: var(--verde); }
+.prompt label { color: var(--verde); white-space: nowrap; }
+.prompt input { flex: 1; min-height: 50px; border: 0; background: none; outline: 0; }
+
+.quadro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.quadro h2, .modelos h2 { padding-bottom: 10px; border-bottom: 1px solid var(--linha); }
+.quadro h2 span { color: var(--fraco); font-weight: 400; }
+.vazio { padding: 16px 0; color: var(--fraco); }
+.cartao { display: grid; gap: 10px; margin-top: 16px; padding: 16px; border: 1px solid var(--linha); background: var(--painel); }
+.cartao p { overflow-wrap: anywhere; white-space: pre-wrap; }
+.info { color: var(--fraco); font-size: 14px; }
+.atrasado { color: var(--alerta); font-weight: 700; }
+.barra { height: 12px; background: repeating-linear-gradient(90deg, var(--verde) 0 8px, transparent 8px 11px) no-repeat 0 / var(--p) 100%, repeating-linear-gradient(90deg, #173425 0 8px, transparent 8px 11px); }
+.passo { display: flex; gap: 10px; padding: 6px 0; cursor: pointer; overflow-wrap: anywhere; }
+.passo input { flex: none; width: 20px; height: 20px; margin-top: 2px; accent-color: var(--verde); }
+.passo:has(:checked) span { color: var(--fraco); text-decoration: line-through; }
+
+.modelos { border-top: 1px solid var(--linha); background: #08110b; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 16px; margin-top: 20px; }
+.modelo { display: grid; align-content: start; gap: 8px; padding: 16px; border: 1px solid var(--linha); background: var(--painel); text-align: left; cursor: pointer; }
+.modelo:hover { border-color: var(--verde); }
+.modelo strong { color: var(--verde); font-size: 18px; line-height: 1.2; }
+footer { border-top: 1px solid var(--linha); }
+.nuvem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; }
+.nuvem p { flex: 1 1 200px; color: var(--fraco); }
+#erro-entrar:not(:empty) { color: var(--alerta); }
+footer p { margin-bottom: 14px; color: var(--fraco); }
+
+dialog { width: min(600px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 24px; border: 1px solid var(--verde); background: var(--painel); color: var(--texto); }
+dialog::backdrop { background: #020503d9; }
+form { display: grid; gap: 14px; }
+form label { display: grid; gap: 4px; color: var(--fraco); font-size: 14px; }
+form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--linha); background: var(--bg); color: var(--texto); font-size: 16px; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+@media (max-width: 860px) { .quadro { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .topo-dentro { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .emblema { order: -1; width: 240px; margin: -24px auto 0; }
+  .trio { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<header class="topo faixa">
+  <canvas id="chuva" aria-hidden="true"></canvas>
+  <div class="topo-dentro">
+    <div>
+      <h1>Z01 Planos</h1>
+      <p>Guarde a ideia, divida em passos e acompanhe até concluir.</p>
+      <div class="linha">
+        <button class="botao forte" id="novo">Novo plano</button>
+        <button class="botao" id="ver-modelos">Ver modelos</button>
+      </div>
+    </div>
+    <img class="emblema" src="Z01.jpg" width="1254" height="1254" alt="Emblema Z01: tocha com asas verdes">
+  </div>
+</header>
+
+<main>
+  <section class="faixa">
+    <div class="nuvem">
+      <p id="situacao" role="status"></p>
+      <button class="botao" id="entrar" hidden>Entrar para sincronizar</button>
+      <button class="botao" id="sair" hidden>Sair</button>
+    </div>
+    <div class="prompt">
+      <label for="busca">z01:~$</label>
+      <input id="busca" type="search" placeholder="buscar nos planos" autocomplete="off">
+    </div>
+    <div class="quadro" id="quadro"></div>
+  </section>
+  <section class="faixa modelos" id="modelos">
+    <h2>Modelos para começar</h2>
+    <div class="grade" id="grade"></div>
+  </section>
+</main>
+
+<footer class="faixa">
+  <p>Com a conta conectada, os planos aparecem em todos os seus aparelhos. Sem conta, ficam só neste navegador. O arquivo de backup não tem senha.</p>
+  <div class="linha">
+    <button class="botao" id="baixar">Baixar backup</button>
+    <button class="botao" id="restaurar">Restaurar backup</button>
+    <input type="file" id="arquivo" accept=".json,application/json" aria-label="Arquivo de backup" hidden>
+  </div>
+</footer>
+
+<dialog id="janela" aria-labelledby="janela-titulo">
+  <form id="form" method="dialog">
+    <h2 id="janela-titulo">Novo plano</h2>
+    <label>Título <input name="titulo" required maxlength="120" pattern=".*\S.*" title="Escreva um título"></label>
+    <div class="trio">
+      <label>Tipo <select name="tipo"></select></label>
+      <label>Fase <select name="fase"></select></label>
+      <label>Prazo <input name="prazo" type="date"></label>
+    </div>
+    <label>Objetivo <textarea name="objetivo" rows="2"></textarea></label>
+    <label>Passos, um por linha <textarea name="passos" rows="6"></textarea></label>
+    <label>Anotações <textarea name="notas" rows="3"></textarea></label>
+    <div class="linha">
+      <button class="botao forte">Salvar</button>
+      <button class="botao" type="button" id="cancelar">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="janela-entrar" aria-labelledby="entrar-titulo">
+  <form id="form-entrar">
+    <h2 id="entrar-titulo">Entrar</h2>
+    <label>E-mail <input name="email" type="email" autocomplete="username" required></label>
+    <label>Senha <input name="senha" type="password" autocomplete="current-password" required></label>
+    <p id="erro-entrar" role="alert"></p>
+    <div class="linha">
+      <button class="botao forte">Entrar</button>
+      <button class="botao" type="button" id="cancelar-entrar">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="planos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script>
+{
+  // O github.io é o mesmo endereço do ZARA Control, então a chave precisa ser só deste site.
+  const CHAVE = 'z01-planos';
+  const $ = id => document.getElementById(id);
+  const campos = $('form').elements;
+  let editando = null;
+
+  // Cria elementos com texto puro, para nenhum conteúdo salvo virar HTML.
+  const el = (tag, props = {}, ...filhos) => {
+    const e = Object.assign(document.createElement(tag), props);
+    e.append(...filhos);
+    return e;
+  };
+
+  function ler() {
+    const bruto = localStorage.getItem(CHAVE);
+    if (!bruto) return [];
+    try { return validar(JSON.parse(bruto)); }
+    catch (erro) {
+      localStorage.setItem(`${CHAVE}-com-erro-${Date.now()}`, bruto);
+      alert(`Não consegui ler os planos salvos (${erro.message}). Guardei uma cópia neste navegador. Restaure seu último backup.`);
+      return [];
+    }
+  }
+
+  // Relê antes de gravar para não apagar o que outra aba salvou.
+  function alterar(mudar) {
+    try { localStorage.setItem(CHAVE, JSON.stringify(mudar(ler()))); }
+    catch (erro) { alert(`Não foi possível salvar: ${erro.message}`); return false; }
+    desenhar();
+    sincronizarNuvem();
+    return true;
+  }
+
+  // Sempre maior que a versão anterior, mesmo se o relógio deste aparelho estiver atrasado.
+  const agora = p => Math.max(Date.now(), (p?.mudou ?? 0) + 1);
+  const trocar = (id, mudar) => alterar(ps => ps.map(p => p.id === id ? { ...mudar(p), mudou: agora(p) } : p));
+
+  // A chave é pública por natureza: quem protege os planos são as regras em banco.sql.
+  const sb = window.supabase?.createClient('https://ltwamldgdwqzyssoukzl.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx0d2FtbGRnZHdxenlzc291a3psIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY4NzEzMDUsImV4cCI6MjA4MjQ0NzMwNX0.UVyo0c0BHslB7mCU74Qx8rdo42HA0WPAyDQ6J-FIakE');
+  let rodando = null, denovo = false;
+
+  function situacao(texto, conectado) {
+    $('situacao').textContent = texto;
+    $('entrar').hidden = !sb || conectado;
+    $('sair').hidden = !conectado;
+  }
+
+  // Devolve true só se tudo chegou à nuvem.
+  async function rodada() {
+    if (!sb) { situacao('Sem conexão com a nuvem. Salvo neste aparelho.', false); return false; }
+    const { data: { session }, error: semRede } = await sb.auth.getSession();
+    if (!session) { situacao(semRede ? 'Sem internet. Salvo neste aparelho.' : 'Salvo só neste aparelho.', !!semRede); return false; }
+    try {
+      // shortcut: o Supabase devolve até 1000 linhas por consulta, paginar se passar disso.
+      const { data, error } = await sb.from('z01_planos').select('dados');
+      if (error) throw error;
+      const antes = JSON.stringify(ler());
+      const { planos, enviar } = sincronizar(JSON.parse(antes), validar(data.map(l => l.dados)));
+      const depois = JSON.stringify(planos);
+      if (depois !== antes) { localStorage.setItem(CHAVE, depois); desenhar(); }
+      if (enviar.length) {
+        const { error } = await sb.from('z01_planos').upsert(enviar.map(p => ({ user_id: session.user.id, id: p.id, mudou: p.mudou, dados: p })));
+        if (error) throw error;
+      }
+      situacao(`Sincronizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`, true);
+      return true;
+    } catch (erro) {
+      console.warn(erro);
+      situacao('Não sincronizou. Está salvo neste aparelho e tento de novo quando você voltar à página.', true);
+      return false;
+    }
+  }
+
+  // Uma rodada por vez; mudança feita no meio dela gera outra em seguida.
+  function sincronizarNuvem() {
+    denovo = true;
+    return rodando ??= (async () => {
+      let ok = false;
+      try { while (denovo) { denovo = false; ok = await rodada(); } }
+      finally { rodando = null; }
+      return ok;
+    })();
+  }
+
+  function cartao(p) {
+    const pct = progresso(p);
+    const hoje = new Date().toLocaleDateString('sv');
+    const atrasado = p.prazo && p.prazo < hoje && p.fase !== 'concluido';
+    const data = p.prazo.split('-').reverse().join('/');
+    const barra = el('div', { className: 'barra' });
+    barra.style.setProperty('--p', `${pct}%`);
+    return el('article', { className: 'cartao' },
+      el('h3', { textContent: p.titulo }),
+      el('div', { className: 'info' }, TIPOS[p.tipo],
+        ...(p.prazo ? [' · ', el('span', { className: atrasado ? 'atrasado' : '', textContent: `${atrasado ? 'atrasado, era' : 'até'} ${data}` })] : []),
+        ` · ${pct}%`),
+      barra,
+      ...(p.objetivo ? [el('p', { textContent: p.objetivo })] : []),
+      el('div', {}, ...p.passos.map((s, i) => el('label', { className: 'passo' },
+        el('input', { type: 'checkbox', id: `${p.id}-${i}`, checked: s.feito, onchange: e => {
+          const feito = e.target.checked;
+          trocar(p.id, q => ({ ...q, passos: q.passos.map((x, j) => j === i ? { ...x, feito } : x) }));
+          $(`${p.id}-${i}`)?.focus();
+        } }),
+        el('span', { textContent: s.texto })))),
+      ...(p.notas ? [el('p', { className: 'info', textContent: p.notas })] : []),
+      el('div', { className: 'linha' },
+        el('button', { className: 'botao', textContent: 'Editar', onclick: () => abrir(p, p.id) }),
+        el('button', { className: 'botao perigo', textContent: 'Excluir', onclick: () => {
+          if (confirm(`Excluir "${p.titulo}"? Não dá para desfazer.`)) trocar(p.id, q => ({ id: q.id, titulo: '(excluído)', excluido: true }));
+        } })));
+  }
+
+  const visiveis = () => ler().filter(p => !p.excluido);
+
+  function desenhar() {
+    const busca = $('busca').value.trim().toLowerCase();
+    const achados = visiveis().filter(p => [p.titulo, p.objetivo, p.notas, ...p.passos.map(s => s.texto)].join('\n').toLowerCase().includes(busca));
+    $('quadro').replaceChildren(...Object.entries(FASES).map(([fase, nome]) => {
+      const itens = achados.filter(p => p.fase === fase);
+      return el('section', {},
+        el('h2', {}, nome, el('span', { textContent: ` ${itens.length}` })),
+        ...(itens.length ? itens.map(cartao) : [el('p', { className: 'vazio', textContent: busca ? 'Nada encontrado.' : 'Nenhum plano aqui.' })]));
+    }));
+  }
+
+  function abrir(p, id = null) {
+    editando = id;
+    $('janela-titulo').textContent = id ? 'Editar plano' : 'Novo plano';
+    $('form').reset();
+    for (const c of ['titulo', 'tipo', 'fase', 'prazo', 'objetivo', 'notas']) if (p[c]) campos[c].value = p[c];
+    campos.passos.value = (p.passos ?? []).map(s => s.texto ?? s).join('\n');
+    $('janela').showModal();
+  }
+
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    const { passos, ...dados } = Object.fromEntries(new FormData(e.target));
+    dados.titulo = dados.titulo.trim();
+    const id = editando ?? crypto.randomUUID();
+    const ok = alterar(ps => {
+      const antigo = ps.find(p => p.id === id);
+      const novo = { ...dados, id, mudou: agora(antigo), passos: lerPassos(passos, antigo?.passos) };
+      return antigo ? ps.map(p => p === antigo ? novo : p) : [novo, ...ps];
+    });
+    if (!ok) return;
+    $('janela').close();
+  };
+  $('cancelar').onclick = () => $('janela').close();
+  $('novo').onclick = () => abrir({});
+  $('ver-modelos').onclick = () => $('modelos').scrollIntoView();
+  $('busca').oninput = desenhar;
+
+  $('entrar').onclick = () => { $('erro-entrar').textContent = ''; $('janela-entrar').showModal(); };
+  $('cancelar-entrar').onclick = () => $('janela-entrar').close();
+  $('form-entrar').onsubmit = async e => {
+    e.preventDefault();
+    const { email, senha } = e.target.elements;
+    $('erro-entrar').textContent = 'Entrando…';
+    const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: senha.value });
+    if (error) {
+      $('erro-entrar').textContent = error.code === 'invalid_credentials' ? 'E-mail ou senha incorretos.'
+        : error.code === 'email_not_confirmed' ? 'Esta conta ainda não foi confirmada no Supabase.'
+        : error.status === 429 ? 'Muitas tentativas. Espere alguns minutos.'
+        : 'Não foi possível entrar. Verifique a internet e tente de novo.';
+      return;
+    }
+    e.target.reset();
+    $('janela-entrar').close();
+    sincronizarNuvem();
+  };
+  // Só apaga a cópia deste aparelho depois de confirmar que tudo está na nuvem.
+  $('sair').onclick = async () => {
+    if (!confirm('Sair da conta neste aparelho? Os planos continuam na nuvem.')) return;
+    if (!await sincronizarNuvem()) return alert('Não saí, porque há risco de perder mudanças que ainda não foram para a nuvem. Tente com internet.');
+    const { error } = await sb.auth.signOut({ scope: 'local' });
+    if (error) return alert('Não foi possível sair. Tente de novo.');
+    localStorage.removeItem(CHAVE);
+    desenhar();
+    sincronizarNuvem();
+  };
+  addEventListener('online', sincronizarNuvem);
+  addEventListener('focus', sincronizarNuvem);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizarNuvem(); });
+  addEventListener('storage', e => { if (e.key === CHAVE) desenhar(); });
+
+  $('baixar').onclick = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(visiveis(), null, 2)], { type: 'application/json' }));
+    el('a', { href: url, download: `z01-planos-${new Date().toLocaleDateString('sv')}.json` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  $('restaurar').onclick = () => $('arquivo').click();
+  $('arquivo').onchange = async e => {
+    const arquivo = e.target.files[0];
+    if (!arquivo) return;
+    try {
+      const backup = validar(JSON.parse(await arquivo.text()));
+      if (confirm(`Restaurar ${backup.length} plano(s)? Os repetidos voltam para a versão do backup; os outros continuam.`)) alterar(ps => juntar(ps, backup.map(b => ({ ...b, mudou: agora(ps.find(p => p.id === b.id)) }))));
+    } catch (erro) { alert(`Backup inválido: ${erro.message}`); }
+    e.target.value = '';
+  };
+
+  for (const [campo, opcoes] of [['tipo', TIPOS], ['fase', { ideia: 'Ideia', andamento: 'Em andamento', concluido: 'Concluído' }]])
+    campos[campo].append(...Object.entries(opcoes).map(([v, t]) => new Option(t, v)));
+  $('grade').append(...MODELOS.map(m => el('button', { className: 'modelo', onclick: () => abrir(m) },
+    el('strong', { textContent: m.titulo }), el('span', { textContent: m.objetivo }),
+    el('span', { className: 'info', textContent: `${TIPOS[m.tipo]} · ${m.passos.length} passos` }))));
+  desenhar();
+  sincronizarNuvem();
+
+  const tela = $('chuva'), ctx = tela.getContext('2d');
+  let gotas = [];
+  const medir = () => {
+    tela.width = tela.clientWidth; tela.height = tela.clientHeight;
+    gotas = Array.from({ length: Math.ceil(tela.width / 18) }, () => Math.random() * tela.height);
+    for (let i = 0; i < 60; i++) chover();
+  };
+  function chover() {
+    ctx.fillStyle = '#050a0714'; ctx.fillRect(0, 0, tela.width, tela.height);
+    ctx.fillStyle = '#3dff94'; ctx.font = '16px monospace';
+    gotas.forEach((y, i) => {
+      ctx.fillText('01Z<>/#$'[Math.random() * 8 | 0], i * 18, y);
+      gotas[i] = y > tela.height && Math.random() > .95 ? 0 : y + 18;
+    });
+  }
+  medir();
+  addEventListener('resize', medir);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { if (!document.hidden) chover(); }, 80);
+}
+</script>
+</body>
+</html>
