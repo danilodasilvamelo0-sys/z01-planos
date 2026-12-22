@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Z01 Planos</title>
+<title>Z01</title>
 <link rel="icon" href="Z01.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
 <style>
@@ -20,13 +20,42 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .faixa { padding: 32px max(5vw, 16px); }
 .faixa > * { max-width: 1240px; margin-inline: auto; }
 
-.topo { position: relative; overflow: hidden; border-bottom: 1px solid var(--linha); }
-#chuva { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: .3; }
-.topo-dentro { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); align-items: center; gap: 32px; }
-h1 { font-size: clamp(38px, 6vw, 68px); font-weight: 800; color: var(--verde); text-shadow: 0 0 24px #3dff9466; }
-.topo p { max-width: 46ch; margin: 16px 0 24px; background: var(--bg); }
-/* O fundo da imagem some nas bordas para o emblema parecer aceso na tela. */
-.emblema { display: block; width: 100%; height: auto; -webkit-mask: radial-gradient(circle, #000 58%, transparent 70%); mask: radial-gradient(circle, #000 58%, transparent 70%); }
+#chuva { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: .16; }
+.emblema { display: block; aspect-ratio: 1; }
+h1 { color: var(--verde); font-weight: 800; text-shadow: 0 0 24px #3dff9466; animation: falha 6s steps(1) infinite; }
+.cursor::after { content: '█'; margin-left: 4px; color: var(--verde); animation: piscar 1s steps(1) infinite; }
+@keyframes piscar { 50% { opacity: 0; } }
+@keyframes falha { 0%, 92%, 100% { transform: none; text-shadow: 0 0 24px #3dff9466; } 93% { transform: translateX(-4px); text-shadow: 5px 0 #1d9a5a; } 95% { transform: translateX(4px) skewX(-8deg); text-shadow: -5px 0 #b6ffd6; } 97% { transform: translateX(-2px); text-shadow: 3px 0 #1d9a5a; } }
+@keyframes ligar { from { opacity: 0; transform: scaleY(.04); } }
+@keyframes surgir { from { opacity: 0; transform: translateY(18px); } }
+@keyframes percorrer { from { transform: translateX(-100%); } to { transform: translateX(230%); } }
+
+/* Trancado: só a tela de login existe. Quem protege os dados na nuvem são as regras em banco.sql. */
+.trancado > :not(#login, #chuva), body:not(.trancado) > #login { display: none; }
+.trancado #chuva { opacity: .35; }
+#login { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 340px); place-content: center; justify-items: center; gap: 12px; padding: 12px 16px; }
+#login .emblema { width: min(260px, 36dvh); min-width: 130px; }
+#login form { position: relative; width: 100%; overflow: hidden; gap: 10px; padding: 16px 20px 12px; border: 1px solid var(--linha); background: #0a140ef2; box-shadow: 0 0 48px #3dff941f; animation: ligar .6s cubic-bezier(.2,.8,.2,1) both; }
+#login form::before { content: ''; position: absolute; top: 0; left: 0; width: 45%; height: 2px; background: linear-gradient(90deg, transparent, var(--verde), transparent); animation: percorrer 3.2s linear infinite; }
+.verificando form { visibility: hidden; }
+#login h1 { font-size: 34px; text-align: center; }
+.rotulo { display: grid; gap: 4px; color: var(--fraco); font-size: 14px; }
+.campo { display: flex; align-items: center; border: 1px solid var(--linha); background: var(--bg); }
+.campo::before { content: '>'; padding-left: 12px; color: var(--verde); font-weight: 700; }
+.campo:focus-within { border-color: var(--verde); box-shadow: 0 0 18px #3dff9440; }
+#login input { flex: 1; min-height: 42px; border: 0; outline: 0; background: none; caret-color: var(--verde); }
+#ver { min-height: 42px; padding: 0 12px; border: 0; background: none; color: var(--fraco); font-size: 13px; cursor: pointer; }
+#ver:hover { color: var(--verde); }
+#aviso { min-height: 21px; color: var(--fraco); font-size: 14px; text-align: center; }
+#aviso.erro { color: var(--alerta); }
+
+.topo { border-bottom: 1px solid var(--linha); }
+.topo-dentro { display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: center; gap: 32px; }
+.topo .emblema { width: 100%; }
+.topo h1 { font-size: clamp(48px, 8vw, 84px); }
+.topo p { margin: 10px 0 18px; }
+.topo, main > section, footer { animation: surgir .6s both; }
+main > section { animation-delay: .15s; }
 
 .botao { min-height: 44px; padding: 8px 16px; border: 1px solid var(--linha); background: var(--painel); cursor: pointer; }
 .botao:hover { border-color: var(--verde); color: var(--verde); }
@@ -44,8 +73,9 @@ h1 { font-size: clamp(38px, 6vw, 68px); font-weight: 800; color: var(--verde); t
 .quadro h2, .modelos h2 { padding-bottom: 10px; border-bottom: 1px solid var(--linha); }
 .quadro h2 span { color: var(--fraco); font-weight: 400; }
 .vazio { padding: 16px 0; color: var(--fraco); }
-.cartao { display: grid; gap: 10px; margin-top: 16px; padding: 16px; border: 1px solid var(--linha); background: var(--painel); }
+.cartao { transition: border-color .2s, box-shadow .2s; display: grid; gap: 10px; margin-top: 16px; padding: 16px; border: 1px solid var(--linha); background: var(--painel); }
 .cartao p { overflow-wrap: anywhere; white-space: pre-wrap; }
+.cartao:hover, .modelo:hover { box-shadow: 0 0 24px #3dff9426; }
 .info { color: var(--fraco); font-size: 14px; }
 .atrasado { color: var(--alerta); font-weight: 700; }
 .barra { height: 12px; background: repeating-linear-gradient(90deg, var(--verde) 0 8px, transparent 8px 11px) no-repeat 0 / var(--p) 100%, repeating-linear-gradient(90deg, #173425 0 8px, transparent 8px 11px); }
@@ -61,7 +91,6 @@ h1 { font-size: clamp(38px, 6vw, 68px); font-weight: 800; color: var(--verde); t
 footer { border-top: 1px solid var(--linha); }
 .nuvem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; }
 .nuvem p { flex: 1 1 200px; color: var(--fraco); }
-#erro-entrar:not(:empty) { color: var(--alerta); }
 footer p { margin-bottom: 14px; color: var(--fraco); }
 
 dialog { width: min(600px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 24px; border: 1px solid var(--verde); background: var(--painel); color: var(--texto); }
@@ -73,25 +102,40 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
 
 @media (max-width: 860px) { .quadro { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
-  .topo-dentro { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .emblema { order: -1; width: 240px; margin: -24px auto 0; }
+  .topo-dentro { grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: center; text-align: center; }
+  .topo .emblema { width: 190px; }
+  .topo .linha { justify-content: center; }
   .trio { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 </head>
-<body>
+<body class="trancado verificando">
+<canvas id="chuva" aria-hidden="true"></canvas>
+
+<section id="login">
+  <canvas class="emblema" role="img" aria-label="Emblema Z01: tocha com asas"></canvas>
+  <form id="form-entrar">
+    <h1>Z01</h1>
+    <div class="rotulo"><label for="nome">Login</label>
+      <span class="campo"><input id="nome" autocomplete="username" autocapitalize="none" spellcheck="false" required></span></div>
+    <div class="rotulo"><label for="senha">Senha</label>
+      <span class="campo"><input id="senha" type="password" autocomplete="current-password" required><button type="button" id="ver">mostrar</button></span></div>
+    <button class="botao forte" id="entrar">Entrar</button>
+    <p id="aviso" class="cursor" role="status">Acesso restrito.</p>
+  </form>
+</section>
+
 <header class="topo faixa">
-  <canvas id="chuva" aria-hidden="true"></canvas>
   <div class="topo-dentro">
+    <canvas class="emblema" role="img" aria-label="Emblema Z01: tocha com asas"></canvas>
     <div>
-      <h1>Z01 Planos</h1>
-      <p>Guarde a ideia, divida em passos e acompanhe até concluir.</p>
+      <h1>Z01</h1>
+      <p id="resumo" class="cursor"></p>
       <div class="linha">
         <button class="botao forte" id="novo">Novo plano</button>
         <button class="botao" id="ver-modelos">Ver modelos</button>
       </div>
     </div>
-    <img class="emblema" src="Z01.jpg" width="1254" height="1254" alt="Emblema Z01: tocha com asas verdes">
   </div>
 </header>
 
@@ -99,8 +143,7 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
   <section class="faixa">
     <div class="nuvem">
       <p id="situacao" role="status"></p>
-      <button class="botao" id="entrar" hidden>Entrar para sincronizar</button>
-      <button class="botao" id="sair" hidden>Sair</button>
+      <button class="botao" id="sair">Sair</button>
     </div>
     <div class="prompt">
       <label for="busca">z01:~$</label>
@@ -115,7 +158,7 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
 </main>
 
 <footer class="faixa">
-  <p>Com a conta conectada, os planos aparecem em todos os seus aparelhos. Sem conta, ficam só neste navegador. O arquivo de backup não tem senha.</p>
+  <p>Os planos aparecem em todos os aparelhos em que você entrar. O arquivo de backup não tem senha.</p>
   <div class="linha">
     <button class="botao" id="baixar">Baixar backup</button>
     <button class="botao" id="restaurar">Restaurar backup</button>
@@ -142,21 +185,9 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
   </form>
 </dialog>
 
-<dialog id="janela-entrar" aria-labelledby="entrar-titulo">
-  <form id="form-entrar">
-    <h2 id="entrar-titulo">Entrar</h2>
-    <label>E-mail <input name="email" type="email" autocomplete="username" required></label>
-    <label>Senha <input name="senha" type="password" autocomplete="current-password" required></label>
-    <p id="erro-entrar" role="alert"></p>
-    <div class="linha">
-      <button class="botao forte">Entrar</button>
-      <button class="botao" type="button" id="cancelar-entrar">Cancelar</button>
-    </div>
-  </form>
-</dialog>
-
 <script src="planos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="supabase.js"></script>
+<script src="matrix.js"></script>
 <script>
 {
   // O github.io é o mesmo endereço do ZARA Control, então a chave precisa ser só deste site.
@@ -197,20 +228,27 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
   const trocar = (id, mudar) => alterar(ps => ps.map(p => p.id === id ? { ...mudar(p), mudou: agora(p) } : p));
 
   // A chave é pública por natureza: quem protege os planos são as regras em banco.sql.
-  const sb = window.supabase?.createClient('https://ltwamldgdwqzyssoukzl.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx0d2FtbGRnZHdxenlzc291a3psIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY4NzEzMDUsImV4cCI6MjA4MjQ0NzMwNX0.UVyo0c0BHslB7mCU74Qx8rdo42HA0WPAyDQ6J-FIakE');
+  const sb = supabase.createClient('https://ltwamldgdwqzyssoukzl.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx0d2FtbGRnZHdxenlzc291a3psIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY4NzEzMDUsImV4cCI6MjA4MjQ0NzMwNX0.UVyo0c0BHslB7mCU74Qx8rdo42HA0WPAyDQ6J-FIakE');
   let rodando = null, denovo = false;
 
-  function situacao(texto, conectado) {
-    $('situacao').textContent = texto;
-    $('entrar').hidden = !sb || conectado;
-    $('sair').hidden = !conectado;
+  function trancar(sim) {
+    document.body.classList.remove('verificando');
+    if (sim === document.body.classList.contains('trancado')) return;
+    // Uma janela aberta deixaria a tela de login sem responder.
+    if (sim) document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    document.body.classList.toggle('trancado', sim);
+    scrollTo(0, 0);
   }
+
+  const situacao = texto => { $('situacao').textContent = texto; };
 
   // Devolve true só se tudo chegou à nuvem.
   async function rodada() {
-    if (!sb) { situacao('Sem conexão com a nuvem. Salvo neste aparelho.', false); return false; }
     const { data: { session }, error: semRede } = await sb.auth.getSession();
-    if (!session) { situacao(semRede ? 'Sem internet. Salvo neste aparelho.' : 'Salvo só neste aparelho.', !!semRede); return false; }
+    // Sem internet para renovar a sessão não é o mesmo que ter saído.
+    if (!session && semRede?.name === 'AuthRetryableFetchError') { trancar(false); situacao('Sem internet. Salvo neste aparelho.'); return false; }
+    trancar(!session);
+    if (!session) return false;
     try {
       // shortcut: o Supabase devolve até 1000 linhas por consulta, paginar se passar disso.
       const { data, error } = await sb.from('z01_planos').select('dados');
@@ -223,11 +261,11 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
         const { error } = await sb.from('z01_planos').upsert(enviar.map(p => ({ user_id: session.user.id, id: p.id, mudou: p.mudou, dados: p })));
         if (error) throw error;
       }
-      situacao(`Sincronizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`, true);
+      situacao(`Sincronizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`);
       return true;
     } catch (erro) {
       console.warn(erro);
-      situacao('Não sincronizou. Está salvo neste aparelho e tento de novo quando você voltar à página.', true);
+      situacao('Não sincronizou. Está salvo neste aparelho e tento de novo quando você voltar à página.');
       return false;
     }
   }
@@ -274,7 +312,20 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
 
   const visiveis = () => ler().filter(p => !p.excluido);
 
+  function resumir() {
+    const hoje = new Date().toLocaleDateString('sv');
+    const abertos = visiveis().filter(p => p.fase !== 'concluido');
+    const atrasados = abertos.filter(p => p.prazo && p.prazo < hoje).length;
+    const proximo = abertos.map(p => p.prazo).filter(d => d >= hoje).sort()[0];
+    $('resumo').textContent = !abertos.length ? 'Nenhum plano aberto. Comece um.' : [
+      `${abertos.length} aberto${abertos.length > 1 ? 's' : ''}`,
+      atrasados && `${atrasados} atrasado${atrasados > 1 ? 's' : ''}`,
+      proximo && `próximo prazo ${proximo.split('-').reverse().join('/')}`,
+    ].filter(Boolean).join(' · ');
+  }
+
   function desenhar() {
+    resumir();
     const busca = $('busca').value.trim().toLowerCase();
     const achados = visiveis().filter(p => [p.titulo, p.objetivo, p.notas, ...p.passos.map(s => s.texto)].join('\n').toLowerCase().includes(busca));
     $('quadro').replaceChildren(...Object.entries(FASES).map(([fase, nome]) => {
@@ -312,24 +363,31 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
   $('ver-modelos').onclick = () => $('modelos').scrollIntoView();
   $('busca').oninput = desenhar;
 
-  $('entrar').onclick = () => { $('erro-entrar').textContent = ''; $('janela-entrar').showModal(); };
-  $('cancelar-entrar').onclick = () => $('janela-entrar').close();
+  $('ver').onclick = () => {
+    const mostrar = $('senha').type === 'password';
+    $('senha').type = mostrar ? 'text' : 'password';
+    $('ver').textContent = mostrar ? 'ocultar' : 'mostrar';
+  };
   $('form-entrar').onsubmit = async e => {
     e.preventDefault();
-    const { email, senha } = e.target.elements;
-    $('erro-entrar').textContent = 'Entrando…';
-    const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: senha.value });
-    if (error) {
-      $('erro-entrar').textContent = error.code === 'invalid_credentials' ? 'E-mail ou senha incorretos.'
-        : error.code === 'email_not_confirmed' ? 'Esta conta ainda não foi confirmada no Supabase.'
-        : error.status === 429 ? 'Muitas tentativas. Espere alguns minutos.'
-        : 'Não foi possível entrar. Verifique a internet e tente de novo.';
-      return;
-    }
+    const avisar = (texto, erro) => { $('aviso').textContent = texto; $('aviso').classList.toggle('erro', erro); };
+    const nome = $('nome').value.trim().toLowerCase();
+    $('entrar').disabled = true;
+    avisar('Verificando…', false);
+    // O Supabase só aceita e-mail, então o nome ganha um final fixo.
+    const { error } = await sb.auth.signInWithPassword({ email: nome.includes('@') ? nome : `${nome}@z01.local`, password: $('senha').value });
+    $('entrar').disabled = false;
+    if (error) return avisar(error.code === 'invalid_credentials' ? 'Login ou senha incorretos.'
+      : error.code === 'email_not_confirmed' ? 'Conta ainda não confirmada no Supabase.'
+      : error.code === 'validation_failed' ? 'Use só letras, números e ponto no login.'
+      : error.status === 429 ? 'Muitas tentativas. Espere um pouco.'
+      : 'Não entrou. Verifique a internet.', true);
+    avisar('Acesso restrito.', false);
     e.target.reset();
-    $('janela-entrar').close();
     sincronizarNuvem();
   };
+  // Saída feita em outra aba ou no ZARA, que usa a mesma sessão.
+  sb.auth.onAuthStateChange(evento => { if (evento === 'SIGNED_OUT') trancar(true); });
   // Só apaga a cópia deste aparelho depois de confirmar que tudo está na nuvem.
   $('sair').onclick = async () => {
     if (!confirm('Sair da conta neste aparelho? Os planos continuam na nuvem.')) return;
@@ -369,24 +427,6 @@ form :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 8px 
   desenhar();
   sincronizarNuvem();
 
-  const tela = $('chuva'), ctx = tela.getContext('2d');
-  let gotas = [];
-  const medir = () => {
-    tela.width = tela.clientWidth; tela.height = tela.clientHeight;
-    gotas = Array.from({ length: Math.ceil(tela.width / 18) }, () => Math.random() * tela.height);
-    for (let i = 0; i < 60; i++) chover();
-  };
-  function chover() {
-    ctx.fillStyle = '#050a0714'; ctx.fillRect(0, 0, tela.width, tela.height);
-    ctx.fillStyle = '#3dff94'; ctx.font = '16px monospace';
-    gotas.forEach((y, i) => {
-      ctx.fillText('01Z<>/#$'[Math.random() * 8 | 0], i * 18, y);
-      gotas[i] = y > tela.height && Math.random() > .95 ? 0 : y + 18;
-    });
-  }
-  medir();
-  addEventListener('resize', medir);
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { if (!document.hidden) chover(); }, 80);
 }
 </script>
 </body>
